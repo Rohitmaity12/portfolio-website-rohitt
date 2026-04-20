@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rohit Maity — Aspiring Business Analyst & Web Developer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'bg-page': 'var(--bg-primary)',
+                        'text-main': 'var(--text-primary)',
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+            // Immediate Theme initialization to prevent FOUC
+            (function () {
+                const savedTheme = localStorage.getItem('theme') || 'light';
+                if (savedTheme === 'dark') {
+                    document.documentElement.classList.add('dark');
+                }
+            })();
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #fafaf9;
+            --bg-secondary: #f5f5f4;
+            --text-primary: #1c1917;
+            --text-secondary: #78716c;
+            --accent: #57534e;
+            --border: #e7e5e4;
+            --nav-bg: rgba(250, 250, 249, 0.8);
+        }
+
+        .dark {
+            --bg-primary: #000000;
+            --bg-secondary: #0a0a0a;
+            --text-primary: #fafaf9;
+            --text-secondary: #a8a29e;
+            --accent: #d6d3d1;
+            --border: #1c1917;
+            --nav-bg: rgba(0, 0, 0, 0.8);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+            cursor: none;
+            transition: background-color 0.4s ease, color 0.4s ease;
+        }
+
+        .font-serif {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Advanced Cursor System */
+        .cursor {
+            width: 20px;
+            height: 20px;
+            border: 1px solid var(--text-primary);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.2s, background 0.2s, border-color 0.2s;
+            mix-blend-mode: difference;
+            background: transparent;
+            will-change: transform;
+        }
+
+        .cursor.hover {
+            transform: scale(2.5);
+            background: var(--text-primary);
+            border-color: transparent;
+        }
+
+        .cursor-dot {
+            width: 4px;
+            height: 4px;
+            background: var(--text-primary);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 10000;
+            mix-blend-mode: difference;
+        }
+
+        /* Grain Texture (Animation removed to fix global page shaking) */
+        .grain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 9990;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* WebGL Canvas */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Text Animations */
+        .reveal-text {
+            overflow: hidden;
+            display: inline-block;
+        }
+
+        .reveal-text-inner {
+            display: inline-block;
+            transform: translateY(100%);
+            transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal-text-inner.active {
+            transform: translateY(0);
+        }
+
+        .char {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(50px) rotateX(90deg);
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .char.active {
+            opacity: 1;
+            transform: translateY(0) rotateX(0);
+        }
+
+        /* Stagger Items */
+        .stagger-item {
+            opacity: 0;
+            transform: translateY(60px);
+            filter: blur(10px);
+            transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .stagger-item.active {
+            opacity: 1;
+            transform: translateY(0);
+            filter: blur(0);
+        }
+
+        /* Line Animation */
+        .line {
+            width: 0;
+            height: 1px;
+            background: linear-gradient(to right, transparent, var(--border), transparent);
+            margin: 0 auto;
+            transition: width 2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .line.active {
+            width: 100%;
+        }
+
+        /* Enhanced Image Containers - FIXED */
+        .img-container {
+            position: relative;
+            overflow: hidden;
+            background: #e7e5e4;
+            transform: translateZ(0);
+        }
+
+        .img-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            transition: transform 1.5s cubic-bezier(0.16, 1, 0.3, 1), filter 0.8s, opacity 0.8s;
+            will-change: transform;
+        }
+
+        .img-container.contain img {
+            object-fit: contain;
+            padding: 1rem;
+        }
+
+        .dark .img-container {
+            background: #111;
+        }
+
+        .img-container:hover img {
+            transform: scale(1.1);
+        }
+
+        .img-reveal {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-primary);
+            transform: translateY(0);
+            transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 10;
+        }
+
+        .img-reveal.active {
+            transform: translateY(-101%);
+        }
+
+        /* Magnetic Button */
+        .magnetic {
+            display: inline-block;
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .magnetic-btn {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .magnetic-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.1);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .magnetic-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        /* 3D Card Tilt */
+        .tilt-card {
+            transform-style: preserve-3d;
+            transform: perspective(1000px);
+            transition: transform 0.1s;
+        }
+
+        .tilt-content {
+            transform: translateZ(50px);
+        }
+
+        /* Navigation */
+        .nav-link {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: currentColor;
+            transform: translateX(-101%);
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .nav-link:hover::after {
+            transform: translateX(0);
+        }
+
+        /* Glassmorphism */
+        .glass {
+            background: var(--nav-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .dark .glass {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Theme Toggle Button */
+        #theme-toggle {
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: all 0.3s;
+            border: 1px solid transparent;
+        }
+
+        #theme-toggle:hover {
+            background: rgba(0, 0, 0, 0.05);
+            border-color: var(--border);
+        }
+
+        .dark #theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Form Styles */
+        .form-input {
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid #44403c;
+            padding: 1rem 0;
+            width: 100%;
+            font-family: inherit;
+            font-size: 1rem;
+            color: white;
+            transition: all 0.3s;
+            outline: none;
+        }
+
+        .form-input:focus {
+            border-color: var(--text-primary);
+            padding-left: 10px;
+        }
+
+        .form-label {
+            position: absolute;
+            left: 0;
+            top: 1rem;
+            color: #78716c;
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            transform-origin: left;
+        }
+
+        .form-input:focus~.form-label,
+        .form-input:not(:placeholder-shown)~.form-label {
+            transform: translateY(-1.5rem) scale(0.85);
+            color: white;
+        }
+
+        .form-group {
+            position: relative;
+            margin-bottom: 3rem;
+        }
+
+        /* Loading Screen */
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-primary);
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s ease, visibility 0.8s;
+        }
+
+        .loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader-text {
+            overflow: hidden;
+        }
+
+        .loader-bar {
+            width: 0;
+            height: 2px;
+            background: var(--text-primary);
+            margin-top: 2rem;
+            transition: width 2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .loader-counter {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-top: 1rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Parallax Container */
+        .parallax-container {
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Text Scramble Effect */
+        .scramble-text {
+            display: inline-block;
+        }
+
+        /* Floating Animation */
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0px) rotate(0deg);
+            }
+
+            50% {
+                transform: translateY(-20px) rotate(2deg);
+            }
+        }
+
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        /* Pulse Animation */
+        @keyframes pulse-ring {
+            0% {
+                transform: scale(0.8);
+                opacity: 0.5;
+            }
+
+            100% {
+                transform: scale(1.3);
+                opacity: 0;
+            }
+        }
+
+        .pulse-ring {
+            position: absolute;
+            border-radius: 50%;
+            animation: pulse-ring 3s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+
+        /* Mobile Menu */
+        .mobile-menu {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-primary);
+            z-index: 40;
+            transform: translateX(100%);
+            transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mobile-link {
+            color: var(--text-primary);
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .mobile-menu.open {
+            transform: translateX(0);
+        }
+
+        .mobile-link {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .mobile-menu.open .mobile-link {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Scroll Velocity Skew */
+        .velocity-skew {
+            transition: transform 0.1s;
+            will-change: transform;
+        }
+
+        /* Form Messages */
+        .form-message {
+            padding: 1.5rem;
+            margin-top: 2rem;
+            border-radius: 8px;
+            display: none;
+            animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-message.success {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #86efac;
+            display: block;
+        }
+
+        .form-message.error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+            display: block;
+        }
+
+        /* Skill Tag Hover */
+        .skill-tag {
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .skill-tag:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Image Error State */
+        .img-error {
+            background: linear-gradient(135deg, #e7e5e4 0%, #d6d3d1 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #78716c;
+        }
+    </style>
+</head>
+
+<body class="antialiased">
+
+    <!-- Loading Screen -->
+    <div class="loader" id="loader">
+        <div class="loader-text">
+            <div class="font-serif text-4xl md:text-6xl mb-2 overflow-hidden">
+                <span class="inline-block transform translate-y-full" id="loader-title">Rohit Maity</span>
+            </div>
+        </div>
+        <div class="text-xs tracking-[0.3em] uppercase text-stone-500 overflow-hidden">
+            <span class="inline-block transform translate-y-full" id="loader-subtitle">Portfolio 2026</span>
+        </div>
+        <div class="loader-bar max-w-xs w-full" id="loader-bar"></div>
+        <div class="loader-counter" id="loader-counter">0%</div>
+    </div>
+
+    <!-- Grain Overlay -->
+    <div class="grain"></div>
+
+    <!-- Custom Cursor -->
+    <div class="cursor" id="cursor"></div>
+    <div class="cursor-dot" id="cursor-dot"></div>
+
+    <!-- 3D Background -->
+    <div id="canvas-container"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 px-6 py-4 md:px-12 md:py-6 transition-all duration-500 glass" id="navbar">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <a href="#home" class="text-sm tracking-[0.2em] uppercase font-medium magnetic opacity-0 text-main"
+                id="nav-logo">Rohit Maity</a>
+            <div class="hidden md:flex items-center space-x-10">
+                <a href="#about"
+                    class="nav-link text-sm tracking-wider uppercase magnetic opacity-0 nav-item text-main">About</a>
+                <a href="#experience"
+                    class="nav-link text-sm tracking-wider uppercase magnetic opacity-0 nav-item text-main">Experience</a>
+                <a href="#projects"
+                    class="nav-link text-sm tracking-wider uppercase magnetic opacity-0 nav-item text-main">Projects</a>
+                <a href="#education"
+                    class="nav-link text-sm tracking-wider uppercase magnetic opacity-0 nav-item text-main">Education</a>
+                <a href="#contact"
+                    class="nav-link text-sm tracking-wider uppercase magnetic opacity-0 nav-item text-main">Contact</a>
+                <a href="cv.pdf" target="_blank" download
+                    class="nav-link text-sm tracking-wider uppercase magnetic opacity-0 nav-item text-main">CV</a>
+                <div class="h-4 w-px bg-stone-300 dark:bg-stone-800 opacity-0 nav-item"></div>
+                <button id="theme-toggle" class="opacity-0 nav-item text-main" aria-label="Toggle Theme">
+                    <svg id="sun-icon" class="hidden w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                            d="M12 3v1m0 16v1m9-9h1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707M16.95 16.95l.707.707M7.05 7.05l.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                    <svg id="moon-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                            d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                    </svg>
+                </button>
+            </div>
+            <button class="md:hidden magnetic space-y-1.5 z-50 relative text-main" id="menu-toggle"
+                aria-label="Toggle Menu">
+                <span class="block w-6 h-px bg-current transition-all duration-300 origin-center" id="line1"
+                    style="background-color: var(--text-primary)"></span>
+                <span class="block w-6 h-px bg-current transition-all duration-300 origin-center" id="line2"
+                    style="background-color: var(--text-primary)"></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="mobile-menu">
+        <div class="text-center space-y-8">
+            <a href="#about" class="block text-4xl font-serif mobile-link hover:text-stone-400 transition-colors"
+                style="transition-delay: 0.1s">About</a>
+            <a href="#experience" class="block text-4xl font-serif mobile-link hover:text-stone-400 transition-colors"
+                style="transition-delay: 0.2s">Experience</a>
+            <a href="#projects" class="block text-4xl font-serif mobile-link hover:text-stone-400 transition-colors"
+                style="transition-delay: 0.3s">Projects</a>
+            <a href="#education" class="block text-4xl font-serif mobile-link hover:text-stone-400 transition-colors"
+                style="transition-delay: 0.4s">Education</a>
+            <a href="#contact" class="block text-4xl font-serif mobile-link hover:text-stone-400 transition-colors"
+                style="transition-delay: 0.5s">Contact</a>
+            <a href="cv.pdf" target="_blank" download
+                class="block text-4xl font-serif mobile-link hover:text-stone-400 transition-colors"
+                style="transition-delay: 0.6s">CV Download</a>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section id="home" class="min-h-screen flex items-center justify-center relative px-6 overflow-hidden">
+        <div class="max-w-7xl mx-auto w-full pt-32 pb-20 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
+                <div class="lg:col-span-7 space-y-8">
+                    <div class="overflow-hidden">
+                        <p class="text-xs tracking-[0.3em] uppercase text-stone-500 mb-4">
+                            <span class="inline-block transform translate-y-full" id="hero-subtitle">Aspiring Business
+                                Analyst & Web Developer</span>
+                        </p>
+                    </div>
+
+                    <h1 class="text-6xl md:text-8xl lg:text-9xl font-serif leading-[0.9]">
+                        <div class="overflow-hidden">
+                            <span class="inline-block transform translate-y-full" id="hero-title-1">Rohit</span>
+                        </div>
+                        <div class="overflow-hidden">
+                            <span class="inline-block transform translate-y-full italic text-stone-400"
+                                id="hero-title-2">Maity</span>
+                        </div>
+                    </h1>
+
+                    <div class="max-w-md overflow-hidden">
+                        <p class="text-stone-600 dark:text-stone-400 leading-relaxed text-lg transform translate-y-full"
+                            id="hero-text">
+                            BBA-IT Student at Lovely Professional University. Passionate about data analytics,
+                            examination management, and creating digital experiences that matter.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap gap-8 transform translate-y-full opacity-0" id="hero-buttons">
+                        <a href="#projects"
+                            class="magnetic-btn group inline-flex items-center gap-3 text-sm tracking-widest uppercase border-b border-stone-900 dark:border-white pb-1 hover:text-stone-600 dark:hover:text-stone-300 transition-colors">
+                            View Projects
+                            <svg class="w-4 h-4 transform group-hover:translate-x-2 transition-transform" fill="none"
+                                stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1"
+                                    d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                            </svg>
+                        </a>
+                        <a href="#contact"
+                            class="magnetic text-sm tracking-widest uppercase text-stone-500 hover:text-stone-900 dark:hover:text-white transition-colors">
+                            Get in Touch
+                        </a>
+                    </div>
+
+                    <div class="flex gap-8 text-xs tracking-widest uppercase text-stone-400 pt-8 transform translate-y-full opacity-0"
+                        id="hero-links">
+                        <a href="https://linkedin.com/in/rohit-maity-0ab273357" target="_blank"
+                            class="hover:text-stone-900 dark:hover:text-white transition-colors magnetic">LinkedIn</a>
+                        <a href="mailto:rohit.maityy07@gmail.com"
+                            class="hover:text-stone-900 dark:hover:text-white transition-colors magnetic">Email</a>
+                        <span>+91-6202962747</span>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 relative">
+                    <div class="relative w-full aspect-[4/5] max-w-lg mx-auto">
+                        <!-- Decorative Elements -->
+                        <div
+                            class="absolute -top-8 -right-8 w-24 h-24 border border-stone-300 rounded-full opacity-50 floating">
+                        </div>
+                        <div class="absolute -bottom-8 -left-8 w-32 h-32 bg-stone-200 rounded-full blur-2xl opacity-60 floating"
+                            style="animation-delay: 2s;"></div>
+
+                        <!-- Image Container with Reveal -->
+                        <div class="img-container group w-full h-full rounded-sm shadow-2xl tilt-card"
+                            id="hero-image-container">
+                            <div class="img-reveal" id="hero-reveal"></div>
+                            <img src="profile-photo.png" alt="Rohit Maity"
+                                class="w-full h-full object-cover transition-all duration-700" id="hero-image"
+                                onerror="this.parentElement.classList.add('img-error'); this.style.display='none'; this.parentElement.innerHTML='<div class=text-center><i class=text-4xl mb-2>ðŸ“·</i><p class=text-sm>Photo</p></div>'">
+                        </div>
+
+                        <!-- Floating Badge -->
+                        <div
+                            class="absolute -bottom-6 -right-6 bg-white dark:bg-stone-900 px-6 py-4 rounded-sm shadow-xl floating z-20">
+                            <div class="flex items-center gap-3">
+                                <span class="relative flex h-3 w-3">
+                                    <span
+                                        class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                                    <span class="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
+                                </span>
+                                <span
+                                    class="text-sm font-medium tracking-wider uppercase text-stone-700 dark:text-stone-300">Available</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="line max-w-4xl mx-auto my-20"></div>
+
+    <!-- About Section -->
+    <section id="about" class="py-32 px-6 relative overflow-hidden">
+        <div class="max-w-6xl mx-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-20">
+                <div class="lg:sticky lg:top-32 lg:self-start">
+                    <span class="text-xs tracking-[0.3em] uppercase text-stone-500 mb-8 block stagger-item">About
+                        Me</span>
+                    <h2 class="text-5xl md:text-7xl font-serif leading-[1.1]">
+                        <div class="stagger-item">Bridging</div>
+                        <div class="stagger-item italic text-stone-400">Business</div>
+                        <div class="stagger-item">& Technology</div>
+                    </h2>
+                </div>
+
+                <div class="space-y-8">
+                    <p class="text-2xl text-stone-700 dark:text-stone-300 leading-relaxed stagger-item font-light">
+                        I'm a BBA-IT student at Lovely Professional University with a keen interest in analyzing
+                        complex data and building web solutions.
+                    </p>
+
+                    <p class="text-stone-600 dark:text-stone-400 leading-relaxed text-lg stagger-item">
+                        My experience spans from virtual data analytics internships to on-ground examination management
+                        for SSC Police Recruitment. I believe in the power of data-driven decision making and clean,
+                        functional design.
+                    </p>
+
+                    <div
+                        class="grid grid-cols-3 gap-8 pt-12 border-t border-stone-200 dark:border-stone-800 stagger-item">
+                        <div class="text-center md:text-left group cursor-default">
+                            <span
+                                class="text-5xl font-serif block mb-2 transform group-hover:scale-110 transition-transform inline-block">3+</span>
+                            <span class="text-xs text-stone-500 tracking-wider uppercase">Internships</span>
+                        </div>
+                        <div class="text-center md:text-left group cursor-default">
+                            <span
+                                class="text-5xl font-serif block mb-2 transform group-hover:scale-110 transition-transform inline-block">5+</span>
+                            <span class="text-xs text-stone-500 tracking-wider uppercase">Projects</span>
+                        </div>
+                        <div class="text-center md:text-left group cursor-default">
+                            <span
+                                class="text-5xl font-serif block mb-2 transform group-hover:scale-110 transition-transform inline-block">4+</span>
+                            <span class="text-xs text-stone-500 tracking-wider uppercase">Certifications</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="line max-w-4xl mx-auto"></div>
+
+    <!-- Experience Section -->
+    <section id="experience" class="py-32 px-6">
+        <div class="max-w-6xl mx-auto">
+            <div class="mb-24">
+                <span
+                    class="text-xs tracking-[0.3em] uppercase text-stone-500 mb-4 block stagger-item">Experience</span>
+                <h2 class="text-5xl md:text-7xl font-serif stagger-item">Professional<br><span
+                        class="italic text-stone-400">Journey</span></h2>
+            </div>
+
+            <div class="space-y-32">
+                <!-- Experience 1 -->
+                <div class="group stagger-item">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+                        <div class="lg:col-span-7 space-y-6">
+                            <div class="img-container contain aspect-[3/2] rounded-sm shadow-lg overflow-hidden">
+                                <div class="img-reveal"></div>
+                                <img src="ssc.jpeg" alt="SSC Police Recruitment"
+                                    class="w-full h-full object-cover transition-all duration-700"
+                                    onerror="this.parentElement.classList.add('img-error'); this.style.display='none'">
+                            </div>
+                            <div
+                                class="flex justify-between items-center text-xs tracking-wider uppercase text-stone-500">
+                                <span>Jan 2026</span>
+                                <span>LPU, Punjab</span>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-5 space-y-6">
+                            <div class="border-b border-stone-200 dark:border-stone-800 pb-6">
+                                <h3
+                                    class="text-3xl md:text-4xl font-serif mb-3 group-hover:translate-x-2 transition-transform duration-500 text-main">
+                                    Registration Desk Manager & Invigilator</h3>
+                                <p class="text-stone-600 dark:text-stone-400 text-lg">SSC Police Recruitment Examination
+                                    (Eduiqity)</p>
+                            </div>
+                            <ul class="space-y-4 text-stone-600 dark:text-stone-400 text-lg">
+                                <li class="flex items-start gap-4 group/item cursor-default">
+                                    <span
+                                        class="w-2 h-2 rounded-full bg-stone-400 mt-3 flex-shrink-0 group-hover/item:bg-stone-900 group-hover/item:scale-150 transition-all"></span>
+                                    <span
+                                        class="group-hover/item:translate-x-2 transition-transform duration-300">Managed
+                                        candidate registrations and verification during examination process with 100%
+                                        accuracy</span>
+                                </li>
+                                <li class="flex items-start gap-4 group/item cursor-default">
+                                    <span
+                                        class="w-2 h-2 rounded-full bg-stone-400 mt-3 flex-shrink-0 group-hover/item:bg-stone-900 group-hover/item:scale-150 transition-all"></span>
+                                    <span
+                                        class="group-hover/item:translate-x-2 transition-transform duration-300">Coordinated
+                                        help desk operations and assisted 500+ candidates efficiently</span>
+                                </li>
+                                <li class="flex items-start gap-4 group/item cursor-default">
+                                    <span
+                                        class="w-2 h-2 rounded-full bg-stone-400 mt-3 flex-shrink-0 group-hover/item:bg-stone-900 group-hover/item:scale-150 transition-all"></span>
+                                    <span
+                                        class="group-hover/item:translate-x-2 transition-transform duration-300">Maintained
+                                        strict discipline as invigilator ensuring fair exam conduct</span>
+                                </li>
+                            </ul>
+                            <div class="flex flex-wrap gap-3 pt-6">
+                                <span
+                                    class="skill-tag text-xs px-4 py-2 border border-stone-300 dark:border-stone-700 rounded-full uppercase tracking-wider cursor-pointer hover:bg-stone-900 dark:hover:bg-white dark:hover:text-stone-900 transition-all">Communication</span>
+                                <span
+                                    class="skill-tag text-xs px-4 py-2 border border-stone-300 dark:border-stone-700 rounded-full uppercase tracking-wider cursor-pointer hover:bg-stone-900 dark:hover:bg-white dark:hover:text-stone-900 transition-all">Coordination</span>
+                                <span
+                                    class="skill-tag text-xs px-4 py-2 border border-stone-300 dark:border-stone-700 rounded-full uppercase tracking-wider cursor-pointer hover:bg-stone-900 dark:hover:bg-white dark:hover:text-stone-900 transition-all">Responsibility</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Experience 2 -->
+                <div class="group stagger-item">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+                        <div class="lg:col-span-7 space-y-6 lg:order-2">
+                            <div class="img-container contain aspect-[3/2] rounded-sm shadow-lg overflow-hidden">
+                                <div class="img-reveal"></div>
+                                <img src="tata-analytics.jpg"
+                                    alt="Data Analytics" class="w-full h-full object-cover transition-all duration-700"
+                                    onerror="this.parentElement.classList.add('img-error'); this.style.display='none'">
+                            </div>
+                            <div
+                                class="flex justify-between items-center text-xs tracking-wider uppercase text-stone-500">
+                                <span>Aug 2025</span>
+                                <span>Virtual</span>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-5 space-y-6 lg:order-1">
+                            <div class="border-b border-stone-200 pb-6">
+                                <h3
+                                    class="text-3xl md:text-4xl font-serif mb-3 group-hover:translate-x-2 transition-transform duration-500">
+                                    Virtual Data Analytics Intern</h3>
+                                <p class="text-stone-600 text-lg">Tata (Forage Simulation)</p>
+                            </div>
+                            <ul class="space-y-4 text-stone-600 text-lg">
+                                <li class="flex items-start gap-4 group/item cursor-default">
+                                    <span
+                                        class="w-2 h-2 rounded-full bg-stone-400 mt-3 flex-shrink-0 group-hover/item:bg-stone-900 group-hover/item:scale-150 transition-all"></span>
+                                    <span
+                                        class="group-hover/item:translate-x-2 transition-transform duration-300">Analyzed
+                                        complex business datasets to generate actionable insights</span>
+                                </li>
+                                <li class="flex items-start gap-4 group/item cursor-default">
+                                    <span
+                                        class="w-2 h-2 rounded-full bg-stone-400 mt-3 flex-shrink-0 group-hover/item:bg-stone-900 group-hover/item:scale-150 transition-all"></span>
+                                    <span
+                                        class="group-hover/item:translate-x-2 transition-transform duration-300">Performed
+                                        comprehensive data cleaning and statistical analysis</span>
+                                </li>
+                                <li class="flex items-start gap-4 group/item cursor-default">
+                                    <span
+                                        class="w-2 h-2 rounded-full bg-stone-400 mt-3 flex-shrink-0 group-hover/item:bg-stone-900 group-hover/item:scale-150 transition-all"></span>
+                                    <span
+                                        class="group-hover/item:translate-x-2 transition-transform duration-300">Presented
+                                        findings through executive-level reports and dashboards</span>
+                                </li>
+                            </ul>
+                            <div class="flex flex-wrap gap-3 pt-6">
+                                <span
+                                    class="skill-tag text-xs px-4 py-2 border border-stone-300 rounded-full uppercase tracking-wider cursor-pointer hover:bg-stone-900 hover:text-white transition-all">Data
+                                    Analysis</span>
+                                <span
+                                    class="skill-tag text-xs px-4 py-2 border border-stone-300 rounded-full uppercase tracking-wider cursor-pointer hover:bg-stone-900 hover:text-white transition-all">Visualization</span>
+                                <span
+                                    class="skill-tag text-xs px-4 py-2 border border-stone-300 rounded-full uppercase tracking-wider cursor-pointer hover:bg-stone-900 hover:text-white transition-all">Business
+                                    Consulting</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Experience 3 -->
+                <div class="group stagger-item">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+                        <div class="lg:col-span-7 space-y-6">
+                            <div class="img-container contain aspect-[3/2] rounded-sm shadow-lg overflow-hidden">
+                                <div class="img-reveal"></div>
+                                <img src="cdp-certificate.jpg" alt="Volunteer Teaching"
+                                    class="w-full h-full object-cover transition-all duration-700"
+                                    onerror="this.parentElement.classList.add('img-error'); this.style.display='none'">
+                            </div>
+                            <div
+                                class="flex justify-between items-center text-xs tracking-wider uppercase text-stone-500">
+                                <span>Jul Ã¢â‚¬â€ Aug 2025</span>
+                                <span>Jharkhand</span>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-5 space-y-6">
+                            <div class="border-b border-stone-200 pb-6">
+                                <h3
+                                    class="text-3xl md:text-4xl font-serif mb-3 group-hover:translate-x-2 transition-transform duration-500">
+                                    Volunteer Teacher</h3>
+                                <p class="text-stone-600 text-lg">Mahindra Skills & Development Pvt. Ltd.</p>
+                            </div>
+                            <ul class="space-y-4 text-stone-600 text-lg">
+                                <li class="flex items-start gap-4 group/item cursor-default">
+                                    <span
+                                        class="w-2 h-2 rounded-full bg-stone-400 mt-3 flex-shrink-0 group-hover/item:bg-stone-900 group-hover/item:scale-150 transition-all"></span>
+                                    <span
+                                        class="group-hover/item:translate-x-2 transition-transform duration-300">Taught
+                                        MS Word, Excel, and HTML to 50+ underprivileged children</span>
+                                </li>
+                                <li class="flex items-start gap-4 group/item cursor-default">
+                                    <span
+                                        class="w-2 h-2 rounded-full bg-stone-400 mt-3 flex-shrink-0 group-hover/item:bg-stone-900 group-hover/item:scale-150 transition-all"></span>
+                                    <span class="group-hover/item:translate-x-2 transition-transform duration-300">Built
+                                        student confidence through hands-on interactive learning</span>
+                                </li>
+                                <li class="flex items-start gap-4 group/item cursor-default">
+                                    <span
+                                        class="w-2 h-2 rounded-full bg-stone-400 mt-3 flex-shrink-0 group-hover/item:bg-stone-900 group-hover/item:scale-150 transition-all"></span>
+                                    <span
+                                        class="group-hover/item:translate-x-2 transition-transform duration-300">Proposed
+                                        sustainable community computer lab solutions</span>
+                                </li>
+                            </ul>
+                            <div class="flex flex-wrap gap-3 pt-6">
+                                <span
+                                    class="skill-tag text-xs px-4 py-2 border border-stone-300 rounded-full uppercase tracking-wider cursor-pointer hover:bg-stone-900 hover:text-white transition-all">Teaching</span>
+                                <span
+                                    class="skill-tag text-xs px-4 py-2 border border-stone-300 rounded-full uppercase tracking-wider cursor-pointer hover:bg-stone-900 hover:text-white transition-all">Social
+                                    Impact</span>
+                                <span
+                                    class="skill-tag text-xs px-4 py-2 border border-stone-300 rounded-full uppercase tracking-wider cursor-pointer hover:bg-stone-900 hover:text-white transition-all">Leadership</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="line max-w-4xl mx-auto"></div>
+
+    <!-- Projects Section -->
+    <section id="projects" class="py-40 px-6 bg-stone-100 dark:bg-stone-950 relative overflow-hidden">
+        <div class="max-w-6xl mx-auto">
+            <div class="mb-32">
+                <span class="text-[10px] tracking-[0.5em] uppercase text-stone-500 mb-6 block stagger-item">Work
+                    Gallery</span>
+                <h2 class="text-6xl md:text-8xl font-serif stagger-item italic leading-tight">Featured<br><span
+                        class="text-stone-400 not-italic">Projects</span></h2>
+            </div>
+
+            <div class="space-y-40">
+                <!-- Project 1: Sneaker Marketing Campaign -->
+                <article class="group stagger-item">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
+                        <div class="space-y-8 lg:order-1">
+                            <div
+                                class="flex justify-between items-center text-[10px] tracking-[0.4em] uppercase text-stone-400">
+                                <span>Entrepreneurial Venture</span>
+                                <span>2025</span>
+                            </div>
+                            <h3 class="text-4xl md:text-5xl font-serif leading-tight">Sneaker Marketing Campaign</h3>
+                            <p class="text-stone-600 leading-relaxed text-lg">
+                                Executed online and offline marketing campaigns targeting student customers.
+                                Managed product sourcing, pricing strategy, and social media marketing to drive brand
+                                awareness and sales growth.
+                            </p>
+                            <div class="flex flex-wrap gap-4 pt-4">
+                                <span
+                                    class="text-[10px] px-4 py-2 border border-stone-200 rounded-full uppercase tracking-widest text-stone-500 hover:border-stone-900 hover:text-stone-900 transition-colors cursor-default">Marketing</span>
+                                <span
+                                    class="text-[10px] px-4 py-2 border border-stone-200 rounded-full uppercase tracking-widest text-stone-500 hover:border-stone-900 hover:text-stone-900 transition-colors cursor-default">Strategy</span>
+                                <span
+                                    class="text-[10px] px-4 py-2 border border-stone-200 rounded-full uppercase tracking-widest text-stone-500 hover:border-stone-900 hover:text-stone-900 transition-colors cursor-default">Sales</span>
+                            </div>
+                        </div>
+                        <div class="lg:order-2">
+                            <div
+                                class="img-container aspect-[16/9] rounded-sm shadow-2xl overflow-hidden tilt-card group-hover:shadow-stone-300/50 transition-all duration-700">
+                                <div class="img-reveal"></div>
+                                <img src="Screenshot_20260406-234535_Instagram.png"
+                                    alt="Sneaker Marketing"
+                                    class="w-full h-full object-cover transition-all duration-1000 group-hover:scale-110">
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Project 2: Grocery Store Website -->
+                <article class="group stagger-item">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
+                        <div class="space-y-8 lg:order-1">
+                            <div
+                                class="flex justify-between items-center text-[10px] tracking-[0.4em] uppercase text-stone-400">
+                                <span>Digital Commerce</span>
+                                <span>2024</span>
+                            </div>
+                            <h3 class="text-4xl md:text-5xl font-serif leading-tight">Grocery Store Website</h3>
+                            <p class="text-stone-600 leading-relaxed text-lg">
+                                Developed a comprehensive e-commerce platform with an intuitive user interface.
+                                Integrated dynamic product filtering, shopping cart functionality, and responsive
+                                checkout flows.
+                            </p>
+                            <div class="flex flex-wrap gap-4 pt-4">
+                                <span
+                                    class="text-[10px] px-4 py-2 border border-stone-200 rounded-full uppercase tracking-widest text-stone-500 hover:border-stone-900 hover:text-stone-900 transition-colors cursor-default">HTML
+                                    / CSS</span>
+                                <span
+                                    class="text-[10px] px-4 py-2 border border-stone-200 rounded-full uppercase tracking-widest text-stone-500 hover:border-stone-900 hover:text-stone-900 transition-colors cursor-default">JavaScript</span>
+                                <span
+                                    class="text-[10px] px-4 py-2 border border-stone-200 rounded-full uppercase tracking-widest text-stone-500 hover:border-stone-900 hover:text-stone-900 transition-colors cursor-default">UI
+                                    Design</span>
+                            </div>
+                        </div>
+                        <div class="lg:order-2">
+                            <div
+                                class="img-container aspect-[16/9] rounded-sm shadow-2xl overflow-hidden tilt-card group-hover:shadow-stone-300/50 transition-all duration-700">
+                                <div class="img-reveal"></div>
+                                <img src="grocery-website.png"
+                                    alt="Grocery Store"
+                                    class="w-full h-full object-cover transition-all duration-1000 group-hover:scale-110">
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Project 3: Bike Sales Dashboard -->
+                <article class="group stagger-item">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
+                        <div class="space-y-8 lg:order-1">
+                            <div
+                                class="flex justify-between items-center text-[10px] tracking-[0.4em] uppercase text-stone-400">
+                                <span>Excel Analytics</span>
+                                <span>Apr 2025</span>
+                            </div>
+                            <h3 class="text-4xl md:text-5xl font-serif leading-tight">Bike Sales Dashboard | Excel (Data
+                                Analysis Project)</h3>
+                            <ul class="space-y-4 text-stone-600 text-lg">
+                                <li class="flex items-start gap-4">
+                                    <span
+                                        class="w-1.5 h-1.5 bg-stone-300 mt-2.5 rounded-full group-hover:bg-stone-900 transition-colors"></span>
+                                    <span><strong>Data Analysis:</strong> Analyzed bike sales data to identify trends,
+                                        customer demographics, and purchasing patterns.</span>
+                                </li>
+                                <li class="flex items-start gap-4">
+                                    <span
+                                        class="w-1.5 h-1.5 bg-stone-300 mt-2.5 rounded-full group-hover:bg-stone-900 transition-colors"></span>
+                                    <span><strong>Dashboard Development:</strong> Created an interactive Excel dashboard
+                                        using pivot tables, charts, and slicers for clear data visualization.</span>
+                                </li>
+                                <li class="flex items-start gap-4">
+                                    <span
+                                        class="w-1.5 h-1.5 bg-stone-300 mt-2.5 rounded-full group-hover:bg-stone-900 transition-colors"></span>
+                                    <span><strong>Data Cleaning:</strong> Cleaned and organized raw data to ensure
+                                        accuracy and consistency.</span>
+                                </li>
+                                <li class="flex items-start gap-4">
+                                    <span
+                                        class="w-1.5 h-1.5 bg-stone-300 mt-2.5 rounded-full group-hover:bg-stone-900 transition-colors"></span>
+                                    <span><strong>Impact:</strong> Generated actionable insights, improving data
+                                        interpretation and decision-making skills.</span>
+                                </li>
+                            </ul>
+                            <div class="flex flex-wrap gap-4 pt-4">
+                                <span
+                                    class="text-[10px] px-4 py-2 border border-stone-200 rounded-full uppercase tracking-widest text-stone-500 hover:border-stone-900 hover:text-stone-900 transition-colors cursor-default">Data
+                                    Analysis</span>
+                                <span
+                                    class="text-[10px] px-4 py-2 border border-stone-200 rounded-full uppercase tracking-widest text-stone-500 hover:border-stone-900 hover:text-stone-900 transition-colors cursor-default">Visualization</span>
+                                <span
+                                    class="text-[10px] px-4 py-2 border border-stone-200 rounded-full uppercase tracking-widest text-stone-500 hover:border-stone-900 hover:text-stone-900 transition-colors cursor-default">Excel</span>
+                            </div>
+                        </div>
+                        <div class="lg:order-2">
+                            <div
+                                class="img-container aspect-[16/9] rounded-sm shadow-2xl overflow-hidden tilt-card group-hover:shadow-stone-300/50 transition-all duration-700">
+                                <div class="img-reveal"></div>
+                                <img src="bike-dashboard.png"
+                                    alt="Bike Sales Dashboard"
+                                    class="w-full h-full object-cover transition-all duration-1000 group-hover:scale-110">
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <div class="line max-w-4xl mx-auto"></div>
+
+    <!-- Education Section -->
+    <section id="education" class="py-32 px-6">
+        <div class="max-w-6xl mx-auto">
+            <div class="mb-24">
+                <span class="text-xs tracking-[0.3em] uppercase text-stone-500 mb-4 block stagger-item">Education</span>
+                <h2 class="text-5xl md:text-7xl font-serif stagger-item">Academic<br><span
+                        class="italic text-stone-400">Background</span></h2>
+            </div>
+
+            <div class="space-y-24">
+                <!-- LPU -->
+                <div class="group stagger-item">
+                    <div
+                        class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center border-b border-stone-200 dark:border-stone-800 pb-16">
+                        <div class="lg:col-span-4">
+                            <div class="img-container contain aspect-[3/2] rounded-sm shadow-lg overflow-hidden tilt-card">
+                                <div class="img-reveal"></div>
+                                <img src="lpu.jpg" alt="LPU"
+                                    class="w-full h-full object-cover transition-all duration-700"
+                                    onerror="this.parentElement.classList.add('img-error'); this.style.display='none'">
+                            </div>
+                        </div>
+                        <div class="lg:col-span-6">
+                            <h3
+                                class="text-3xl font-serif mb-3 transform group-hover:translate-x-4 transition-transform duration-500">
+                                Bachelor of Business Administration (IT)</h3>
+                            <p class="text-stone-600 text-lg mb-4">Lovely Professional University, Phagwara, Punjab</p>
+                            <p class="text-stone-500">Currently pursuing BBA-IT with focus on business analytics and web
+                                development.</p>
+                        </div>
+                        <div class="lg:col-span-2 text-right">
+                            <span class="text-sm text-stone-400 tracking-wider uppercase block mb-2">2024 Ã¢â‚¬â€
+                                Present</span>
+                            <span
+                                class="text-5xl font-serif italic text-stone-300 group-hover:text-stone-900 transition-colors duration-500">Now</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- St. John's -->
+                <div class="group stagger-item">
+                    <div
+                        class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center border-b border-stone-200 dark:border-stone-800 pb-16">
+                        <div class="lg:col-span-4">
+                            <div class="img-container contain aspect-[3/2] rounded-sm shadow-lg overflow-hidden tilt-card">
+                                <div class="img-reveal"></div>
+                                <img src="senier_secondary.jpeg" alt="St. John's"
+                                    class="w-full h-full object-cover transition-all duration-700"
+                                    onerror="this.parentElement.classList.add('img-error'); this.style.display='none'">
+                            </div>
+                        </div>
+                        <div class="lg:col-span-6">
+                            <h3
+                                class="text-3xl font-serif mb-3 transform group-hover:translate-x-4 transition-transform duration-500">
+                                Senior Secondary (Commerce)</h3>
+                            <p class="text-stone-600 text-lg mb-4">St. John's Inter School, Ranchi, Jharkhand</p>
+                            <p class="text-stone-500">Class XI-XII Commerce Stream</p>
+                        </div>
+                        <div class="lg:col-span-2 text-right">
+                            <span class="text-sm text-stone-400 tracking-wider uppercase block mb-2">2022 Ã¢â‚¬â€ 2024</span>
+                            <span
+                                class="text-5xl font-serif group-hover:scale-110 transition-transform duration-500 inline-block">72.80%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Saraswati -->
+                <div class="group stagger-item">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <div class="lg:col-span-4">
+                            <div class="img-container contain aspect-[3/2] rounded-sm shadow-lg overflow-hidden tilt-card">
+                                <div class="img-reveal"></div>
+                                <img src="saraswati-school.png"
+                                    alt="Saraswati School"
+                                    class="w-full h-full object-cover transition-all duration-700"
+                                    onerror="this.parentElement.classList.add('img-error'); this.style.display='none'">
+                            </div>
+                        </div>
+                        <div class="lg:col-span-6">
+                            <h3
+                                class="text-3xl font-serif mb-3 transform group-hover:translate-x-4 transition-transform duration-500">
+                                Matriculation</h3>
+                            <p class="text-stone-600 text-lg mb-4">Saraswati Shishu Vidya Mandir, Baharagora</p>
+                            <p class="text-stone-500">Class X with Distinction</p>
+                        </div>
+                        <div class="lg:col-span-2 text-right">
+                            <span class="text-sm text-stone-400 tracking-wider uppercase block mb-2">2021 Ã¢â‚¬â€ 2022</span>
+                            <span
+                                class="text-5xl font-serif group-hover:scale-110 transition-transform duration-500 inline-block">91.8%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="line max-w-4xl mx-auto"></div>
+
+    <!-- Certifications Section -->
+    <section id="certifications" class="py-32 px-6 bg-stone-50 dark:bg-stone-900 overflow-hidden">
+        <div class="max-w-6xl mx-auto">
+            <div class="mb-24">
+                <span
+                    class="text-[10px] tracking-[0.5em] uppercase text-stone-500 mb-6 block stagger-item">Certifications</span>
+                <h2 class="text-5xl md:text-7xl font-serif stagger-item italic leading-tight">Professional<br><span
+                        class="text-stone-400 not-italic">Recognition</span></h2>
+            </div>
+
+            <div class="space-y-24">
+                <!-- Cert 1: AI & ML -->
+                <div class="group stagger-item border-b border-stone-200 pb-20 last:border-0 last:pb-0">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                        <div class="lg:col-span-5 space-y-6 lg:order-1">
+                            <span class="text-[10px] tracking-[0.4em] uppercase text-stone-400">Amazon Web Services
+                                (AWS)</span>
+                            <h3
+                                class="text-3xl md:text-4xl font-serif leading-tight group-hover:translate-x-4 transition-transform duration-500">
+                                AI & Machine Learning</h3>
+                            <p class="text-stone-600 text-lg leading-relaxed">
+                                Certification focused on specialized machine learning services, data pipelines, and
+                                implementing AI solutions at scale using cloud infrastructure.
+                            </p>
+                            <div class="flex items-center gap-4 text-xs tracking-widest uppercase text-stone-500">
+                                <span>April 2025</span>
+                                <span>Ã¢â‚¬Â¢</span>
+                                <span>Cloud Computing</span>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-7 lg:order-2">
+                            <div
+                                class="img-container contain aspect-[16/9] rounded-sm shadow-xl overflow-hidden tilt-card group-hover:shadow-stone-300/50 transition-all duration-700">
+                                <div class="img-reveal"></div>
+                                <img src="aws-ai-ml.jpg" alt="AWS Certification"
+                                    class="w-full h-full object-cover transition-all duration-1000 group-hover:scale-110">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cert 2: Generative AI -->
+                <div class="group stagger-item border-b border-stone-200 pb-20 last:border-0 last:pb-0">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                        <div class="lg:col-span-5 space-y-6 lg:order-1">
+                            <span class="text-[10px] tracking-[0.4em] uppercase text-stone-400">IBM</span>
+                            <h3
+                                class="text-3xl md:text-4xl font-serif leading-tight group-hover:translate-x-4 transition-transform duration-500">
+                                Generative AI Applications</h3>
+                            <p class="text-stone-600 text-lg leading-relaxed">
+                                Advanced study of large language models, prompt engineering, and the ethical deployment
+                                of generative tools in enterprise environments.
+                            </p>
+                            <div class="flex items-center gap-4 text-xs tracking-widest uppercase text-stone-500">
+                                <span>February 2026</span>
+                                <span>Ã¢â‚¬Â¢</span>
+                                <span>Innovation</span>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-7 lg:order-2">
+                            <div
+                                class="img-container contain aspect-[16/9] rounded-sm shadow-xl overflow-hidden tilt-card group-hover:shadow-stone-300/50 transition-all duration-700">
+                                <div class="img-reveal"></div>
+                                <img src="coursera-ibm.jpg" alt="Generative AI"
+                                    class="w-full h-full object-cover transition-all duration-1000 group-hover:scale-110">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cert 3: Business Analysis -->
+                <div class="group stagger-item border-b border-stone-200 pb-20 last:border-0 last:pb-0">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                        <div class="lg:col-span-5 space-y-6 lg:order-1">
+                            <span class="text-[10px] tracking-[0.4em] uppercase text-stone-400">Coursera</span>
+                            <h3
+                                class="text-3xl md:text-4xl font-serif leading-tight group-hover:translate-x-4 transition-transform duration-500">
+                                Business Analysis</h3>
+                            <p class="text-stone-600 text-lg leading-relaxed">
+                                Comprehensive certification covering data visualization, business intelligence
+                                frameworks, and strategic decision-making processes.
+                            </p>
+                            <div class="flex items-center gap-4 text-xs tracking-widest uppercase text-stone-500">
+                                <span>March 2025</span>
+                                <span>Ã¢â‚¬Â¢</span>
+                                <span>Strategy</span>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-7 lg:order-2">
+                            <div
+                                class="img-container contain aspect-[16/9] rounded-sm shadow-xl overflow-hidden tilt-card group-hover:shadow-stone-300/50 transition-all duration-700">
+                                <div class="img-reveal"></div>
+                                <img src="coursera-excel.jpg"
+                                    alt="Business Analysis"
+                                    class="w-full h-full object-cover transition-all duration-1000 group-hover:scale-110">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cert 4: Hackathon -->
+                <div class="group stagger-item border-b border-stone-200 pb-20 last:border-0 last:pb-0">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                        <div class="lg:col-span-5 space-y-6 lg:order-1">
+                            <span class="text-[10px] tracking-[0.4em] uppercase text-stone-400">Coding Blocks
+                                (LPU)</span>
+                            <h3
+                                class="text-3xl md:text-4xl font-serif leading-tight group-hover:translate-x-4 transition-transform duration-500">
+                                3-Day Hackathon</h3>
+                            <p class="text-stone-600 text-lg leading-relaxed">
+                                Intensively developed and prototyped innovative tech solutions in a high-pressure
+                                environment, focusing on problem-solving and rapid development.
+                            </p>
+                            <div class="flex items-center gap-4 text-xs tracking-widest uppercase text-stone-500">
+                                <span>February 2025</span>
+                                <span>Ã¢â‚¬Â¢</span>
+                                <span>Development</span>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-7 lg:order-2">
+                            <div
+                                class="img-container contain aspect-[16/9] rounded-sm shadow-xl overflow-hidden tilt-card group-hover:shadow-stone-300/50 transition-all duration-700">
+                                <div class="img-reveal"></div>
+                                <img src="1sthacakathon.png" alt="Hackathon"
+                                    class="w-full h-full object-cover transition-all duration-1000 group-hover:scale-110">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="line max-w-4xl mx-auto"></div>
+
+    <!-- Skills Section -->
+    <section id="skills" class="py-32 px-6 bg-white dark:bg-black">
+        <div class="max-w-4xl mx-auto">
+            <div class="mb-20">
+                <span
+                    class="text-[10px] tracking-[0.5em] uppercase text-stone-500 mb-6 block stagger-item">Expertise</span>
+                <h2 class="text-4xl md:text-6xl font-serif stagger-item">Skill <span
+                        class="italic text-stone-400">Ecosystem</span></h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-20">
+                <div class="stagger-item">
+                    <h3
+                        class="text-xs font-semibold text-stone-900 dark:text-stone-100 uppercase tracking-widest mb-10 border-b border-stone-200 dark:border-stone-800 pb-4">
+                        Technical Proficiencies</h3>
+                    <div class="flex flex-wrap gap-x-12 gap-y-6 text-stone-600 dark:text-stone-400 text-lg">
+                        <p class="hover:text-stone-900 transition-colors cursor-default">HTML5 & CSS3</p>
+                        <p class="hover:text-stone-900 transition-colors cursor-default">JavaScript</p>
+                        <p class="hover:text-stone-900 transition-colors cursor-default">Generative AI</p>
+                        <p class="hover:text-stone-900 transition-colors cursor-default">SQL</p>
+                        <p class="hover:text-stone-900 transition-colors cursor-default">C Programming</p>
+                        <p class="hover:text-stone-900 transition-colors cursor-default">Data Analytics</p>
+                        <p class="hover:text-stone-900 transition-colors cursor-default">Adobe Photoshop</p>
+                    </div>
+                </div>
+
+                <div class="stagger-item">
+                    <h3
+                        class="text-xs font-semibold text-stone-900 dark:text-stone-100 uppercase tracking-widest mb-10 border-b border-stone-200 dark:border-stone-800 pb-4">
+                        Professional Strengths</h3>
+                    <div class="flex flex-wrap gap-x-12 gap-y-6 text-stone-600 dark:text-stone-400 text-lg">
+                        <p class="hover:text-stone-900 transition-colors cursor-default">Business Analysis</p>
+                        <p class="hover:text-stone-900 transition-colors cursor-default">Problem Solving</p>
+                        <p class="hover:text-stone-900 transition-colors cursor-default">Communication</p>
+                        <p class="hover:text-stone-900 transition-colors cursor-default">Coordination</p>
+                        <p class="hover:text-stone-900 transition-colors cursor-default">Time Management</p>
+                        <p class="hover:text-stone-900 transition-colors cursor-default">Event Management</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact"
+        class="py-32 px-6 relative bg-stone-900 dark:bg-black border-t border-stone-800 dark:border-stone-900 text-white overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-b from-stone-900 via-stone-800/10 to-stone-900 pointer-events-none">
+        </div>
+
+        <div class="max-w-6xl mx-auto relative z-10">
+            <div class="text-center mb-24">
+                <span class="text-xs tracking-[0.4em] uppercase text-stone-500 mb-6 block stagger-item">Next
+                    Steps</span>
+                <h2 class="text-5xl md:text-7xl font-serif mb-6 stagger-item">Let's Work<br><span
+                        class="italic text-stone-400">Together</span></h2>
+                <div class="w-20 h-px bg-stone-700 mx-auto mb-8 stagger-item"></div>
+                <p class="text-stone-400 max-w-lg mx-auto text-lg stagger-item font-light leading-relaxed">
+                    I'm currently looking for new opportunities and exciting internship roles. Let's create something
+                    meaningful.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-24 items-start">
+                <div class="lg:col-span-5 stagger-item">
+                    <div class="bg-stone-800/30 border border-stone-700/50 rounded-2xl p-10 lg:p-12 h-full shadow-2xl">
+                        <h3 class="text-3xl font-serif mb-10 text-stone-200">Get in touch</h3>
+                        <div class="space-y-10">
+                            <div class="group cursor-default">
+                                <p class="text-xs text-stone-500 uppercase tracking-widest mb-3">Email</p>
+                                <a href="mailto:rohit.maityy07@gmail.com"
+                                    class="text-xl text-stone-200 hover:text-white transition-colors inline-block pb-1 border-b border-stone-700 hover:border-stone-400 relative">
+                                    rohit.maityy07@gmail.com
+                                </a>
+                            </div>
+                            <div class="group cursor-default">
+                                <p class="text-xs text-stone-500 uppercase tracking-widest mb-3">Phone</p>
+                                <a href="tel:+916202962747"
+                                    class="text-xl text-stone-200 hover:text-white transition-colors inline-block pb-1 border-b border-stone-700 hover:border-stone-400 relative">
+                                    +91 62029 62747
+                                </a>
+                            </div>
+                            <div class="group cursor-default pt-6 border-t border-stone-700/50">
+                                <p class="text-xs text-stone-500 uppercase tracking-widest mb-6">Social Profiles</p>
+                                <div class="flex gap-6">
+                                    <a href="https://linkedin.com/in/rohit-maity-0ab273357" target="_blank"
+                                        class="w-12 h-12 rounded-full border border-stone-600 flex items-center justify-center text-stone-400 hover:text-stone-900 hover:bg-white transition-all magnetic">
+                                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                            <path
+                                                d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
+                                        </svg>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7">
+                    <form id="contact-form"
+                        class="stagger-item bg-stone-800/30 border border-stone-700/50 rounded-2xl p-10 lg:p-12 shadow-2xl"
+                        action="https://formspree.io/f/xnqevjdr" method="POST">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                            <div class="form-group mb-0">
+                                <input type="text" name="name" id="name"
+                                    class="form-input text-stone-200 border-stone-600 focus:border-stone-300"
+                                    placeholder=" " required>
+                                <label for="name" class="form-label text-stone-500">Full Name</label>
+                            </div>
+                            <div class="form-group mb-0">
+                                <input type="email" name="email" id="email"
+                                    class="form-input text-stone-200 border-stone-600 focus:border-stone-300"
+                                    placeholder=" " required>
+                                <label for="email" class="form-label text-stone-500">Email Address</label>
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-8">
+                            <input type="text" name="subject" id="subject"
+                                class="form-input text-stone-200 border-stone-600 focus:border-stone-300"
+                                placeholder=" " required>
+                            <label for="subject" class="form-label text-stone-500">Subject</label>
+                        </div>
+
+                        <div class="form-group mb-12">
+                            <textarea name="message" id="message" rows="4"
+                                class="form-input text-stone-200 border-stone-600 focus:border-stone-300 resize-none"
+                                placeholder=" " required></textarea>
+                            <label for="message" class="form-label text-stone-500">Message details...</label>
+                        </div>
+
+                        <div>
+                            <button type="submit" id="submit-btn"
+                                class="magnetic-btn w-full sm:w-auto relative px-12 py-5 bg-stone-100 text-stone-900 rounded-full text-sm tracking-widest uppercase font-semibold overflow-hidden transition-all hover:bg-white shadow-[0_0_20px_rgba(255,255,255,0.05)] hover:shadow-[0_0_20px_rgba(255,255,255,0.2)]">
+                                <span class="relative z-10 flex items-center justify-center gap-3">
+                                    Send Message
+                                    <svg class="w-4 h-4 transform transition-transform" fill="none"
+                                        stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                                    </svg>
+                                </span>
+                            </button>
+                        </div>
+
+                        <div id="form-status" class="form-message mt-6 font-medium"></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-10 px-6 bg-stone-900 border-t border-stone-800 text-center">
+        <p class="text-xs text-stone-600 tracking-widest uppercase cursor-default">Ã‚Â© 2026 Rohit Maity. Built with
+            Precision.</p>
+    </footer>
+
+    <script>
+        // Register GSAP
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Theme Management
+        const themeToggle = document.getElementById('theme-toggle');
+        const sunIcon = document.getElementById('sun-icon');
+        const moonIcon = document.getElementById('moon-icon');
+        const html = document.documentElement;
+
+        function updateThemeIcons(isDark) {
+            if (isDark) {
+                sunIcon.classList.remove('hidden');
+                moonIcon.classList.add('hidden');
+            } else {
+                sunIcon.classList.add('hidden');
+                moonIcon.classList.remove('hidden');
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = html.classList.toggle('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            updateThemeIcons(isDark);
+
+            // Optional: Update particles color if initialized
+            if (window.particlesMaterial) {
+                window.particlesMaterial.color.setHex(isDark ? 0x57534e : 0xa8a29e);
+            }
+        }
+
+        // Initialize Toggle Icons (State was already applied in <head>)
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        updateThemeIcons(savedTheme === 'dark');
+
+        themeToggle.addEventListener('click', toggleTheme);
+
+        // Loading Animation Sequence
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('loader');
+            const loaderBar = document.getElementById('loader-bar');
+            const loaderCounter = document.getElementById('loader-counter');
+            const loaderTitle = document.getElementById('loader-title');
+            const loaderSubtitle = document.getElementById('loader-subtitle');
+
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.random() * 15;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(interval);
+
+                    setTimeout(() => {
+                        // Animate out loader
+                        gsap.to(loaderTitle, { y: '-100%', duration: 0.8, ease: 'power2.inOut' });
+                        gsap.to(loaderSubtitle, { y: '-100%', duration: 0.8, delay: 0.1, ease: 'power2.inOut' });
+                        gsap.to(loaderBar, { scaleX: 0, transformOrigin: 'right', duration: 0.8, delay: 0.2, ease: 'power2.inOut' });
+
+                        setTimeout(() => {
+                            loader.classList.add('hidden');
+                            initPageAnimations();
+                        }, 1000);
+                    }, 500);
+                }
+                loaderBar.style.width = progress + '%';
+                loaderCounter.textContent = Math.floor(progress) + '%';
+            }, 100);
+        });
+
+        function initPageAnimations() {
+            // Hero animations
+            gsap.to('#hero-subtitle', { y: 0, duration: 1, ease: 'power3.out' });
+            gsap.to('#hero-title-1', { y: 0, duration: 1, delay: 0.2, ease: 'power3.out' });
+            gsap.to('#hero-title-2', { y: 0, duration: 1, delay: 0.3, ease: 'power3.out' });
+            gsap.to('#hero-text', { y: 0, duration: 1, delay: 0.4, ease: 'power3.out' });
+            gsap.to('#hero-buttons', { y: 0, opacity: 1, duration: 1, delay: 0.5, ease: 'power3.out' });
+            gsap.to('#hero-links', { y: 0, opacity: 1, duration: 1, delay: 0.6, ease: 'power3.out' });
+            gsap.to('#hero-reveal', { y: '-101%', duration: 1.2, delay: 0.3, ease: 'power3.inOut' });
+
+            // Nav animations
+            gsap.to('#nav-logo', { opacity: 1, y: 0, duration: 0.8, delay: 0.8, ease: 'power3.out' });
+            gsap.to('.nav-item', {
+                opacity: 1,
+                y: 0,
+                duration: 0.8,
+                stagger: 0.1,
+                delay: 0.9,
+                ease: 'power3.out'
+            });
+
+            // Stagger items scroll trigger
+            const staggers = document.querySelectorAll('.stagger-item');
+            staggers.forEach((item, i) => {
+                ScrollTrigger.create({
+                    trigger: item,
+                    start: "top 85%",
+                    onEnter: () => {
+                        item.classList.add('active');
+
+                        // Also animate image reveals inside
+                        const imgReveal = item.querySelector('.img-reveal');
+                        if (imgReveal) {
+                            gsap.to(imgReveal, { y: '-101%', duration: 1.2, ease: 'power3.inOut' });
+                        }
+                    }
+                });
+            });
+
+            // Dividers
+            const dividers = document.querySelectorAll('.line');
+            dividers.forEach(divider => {
+                ScrollTrigger.create({
+                    trigger: divider,
+                    start: "top 85%",
+                    onEnter: () => divider.classList.add('active')
+                });
+            });
+
+            // Parallax images (Fixed glitch by wrapping target)
+            document.querySelectorAll('.img-container').forEach(container => {
+                const img = container.querySelector('img');
+                if (!img) return;
+
+                const wrapper = document.createElement('div');
+                wrapper.style.width = '100%';
+                wrapper.style.height = '120%';
+                wrapper.style.position = 'absolute';
+                wrapper.style.top = '-10%';
+                wrapper.style.left = '0';
+
+                container.insertBefore(wrapper, img);
+                wrapper.appendChild(img);
+
+                img.style.width = '100%';
+                img.style.height = '100%';
+
+                gsap.to(wrapper, {
+                    yPercent: 20,
+                    ease: "none",
+                    scrollTrigger: {
+                        trigger: container,
+                        start: "top bottom",
+                        end: "bottom top",
+                        scrub: true
+                    }
+                });
+            });
+        }
+
+        // Three.js Constellation Background
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        // Particles
+        const particlesCount = 80;
+        const positions = new Float32Array(particlesCount * 3);
+        const particlesGeometry = new THREE.BufferGeometry();
+
+        for (let i = 0; i < particlesCount * 3; i++) {
+            positions[i] = (Math.random() - 0.5) * 25;
+        }
+
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+        const particlesMaterial = new THREE.PointsMaterial({
+            color: html.classList.contains('dark') ? 0x57534e : 0xa8a29e,
+            size: 0.08,
+            transparent: true,
+            opacity: 0.6
+        });
+        window.particlesMaterial = particlesMaterial;
+
+        const particles = new THREE.Points(particlesGeometry, particlesMaterial);
+        scene.add(particles);
+
+        // Lines between particles
+        const linesMaterial = new THREE.LineBasicMaterial({
+            color: 0xd6d3d1,
+            transparent: true,
+            opacity: 0.15
+        });
+
+        const linesGeometry = new THREE.BufferGeometry();
+        const linesPositions = new Float32Array(particlesCount * particlesCount * 3);
+        linesGeometry.setAttribute('position', new THREE.BufferAttribute(linesPositions, 3));
+        const lines = new THREE.LineSegments(linesGeometry, linesMaterial);
+        scene.add(lines);
+
+        // Floating shapes
+        const shapes = [];
+        const geometries = [
+            new THREE.IcosahedronGeometry(0.4, 0),
+            new THREE.OctahedronGeometry(0.4, 0),
+            new THREE.TetrahedronGeometry(0.4, 0)
+        ];
+
+        for (let i = 0; i < 15; i++) {
+            const geometry = geometries[Math.floor(Math.random() * geometries.length)];
+            const material = new THREE.MeshBasicMaterial({
+                color: 0xcac5c1,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.15
+            });
+            const mesh = new THREE.Mesh(geometry, material);
+
+            mesh.position.x = (Math.random() - 0.5) * 20;
+            mesh.position.y = (Math.random() - 0.5) * 20;
+            mesh.position.z = (Math.random() - 0.5) * 15;
+
+            shapes.push({
+                mesh: mesh,
+                rotX: (Math.random() - 0.5) * 0.003,
+                rotY: (Math.random() - 0.5) * 0.003,
+                floatSpeed: Math.random() * 0.5 + 0.5,
+                floatOffset: Math.random() * Math.PI * 2
+            });
+
+            scene.add(mesh);
+        }
+
+        camera.position.z = 10;
+
+        // Mouse interaction
+        let mouseX = 0;
+        let mouseY = 0;
+        let targetX = 0;
+        let targetY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+            mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+        });
+
+        // Animation loop
+        const clock = new THREE.Clock();
+
+        function updateLines() {
+            const pos = particles.geometry.attributes.position.array;
+            const linePos = lines.geometry.attributes.position.array;
+            let index = 0;
+            let linesCount = 0;
+
+            for (let i = 0; i < particlesCount; i++) {
+                for (let j = i + 1; j < particlesCount; j++) {
+                    const dx = pos[i * 3] - pos[j * 3];
+                    const dy = pos[i * 3 + 1] - pos[j * 3 + 1];
+                    const dz = pos[i * 3 + 2] - pos[j * 3 + 2];
+                    const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+
+                    if (dist < 4 && linesCount < 200) {
+                        linePos[index++] = pos[i * 3];
+                        linePos[index++] = pos[i * 3 + 1];
+                        linePos[index++] = pos[i * 3 + 2];
+                        linePos[index++] = pos[j * 3];
+                        linePos[index++] = pos[j * 3 + 1];
+                        linePos[index++] = pos[j * 3 + 2];
+                        linesCount++;
+                    }
+                }
+            }
+
+            lines.geometry.setDrawRange(0, linesCount * 2);
+            lines.geometry.attributes.position.needsUpdate = true;
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const elapsedTime = clock.getElapsedTime();
+
+            targetX = mouseX * 0.5;
+            targetY = mouseY * 0.5;
+
+            camera.position.x += (targetX - camera.position.x) * 0.05;
+            camera.position.y += (targetY - camera.position.y) * 0.05;
+            camera.lookAt(scene.position);
+
+            particles.rotation.y = elapsedTime * 0.05;
+            particles.rotation.x = elapsedTime * 0.02;
+
+            shapes.forEach(shape => {
+                shape.mesh.rotation.x += shape.rotX;
+                shape.mesh.rotation.y += shape.rotY;
+                shape.mesh.position.y += Math.sin(elapsedTime * shape.floatSpeed + shape.floatOffset) * 0.005;
+            });
+
+            updateLines();
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // Resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Advanced Cursor System
+        const cursor = document.getElementById('cursor');
+        const cursorDot = document.getElementById('cursor-dot');
+        let cursorX = 0, cursorY = 0;
+        let dotX = 0, dotY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            cursorX = e.clientX;
+            cursorY = e.clientY;
+
+            cursor.style.left = cursorX - 10 + 'px';
+            cursor.style.top = cursorY - 10 + 'px';
+        });
+
+        function animateCursor() {
+            dotX += (cursorX - dotX) * 0.15;
+            dotY += (cursorY - dotY) * 0.15;
+
+            cursorDot.style.left = dotX - 2 + 'px';
+            cursorDot.style.top = dotY - 2 + 'px';
+
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        // Cursor hover effects
+        document.querySelectorAll('a, button, input, textarea, .tilt-card, .group').forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+        });
+
+        // Magnetic effect (Fixed feedback loop shaking)
+        document.querySelectorAll('.magnetic').forEach(btn => {
+            let baseRect = null;
+            let startScrollY = 0;
+
+            btn.addEventListener('mouseenter', () => {
+                baseRect = btn.getBoundingClientRect();
+                startScrollY = window.scrollY;
+            });
+
+            btn.addEventListener('mousemove', (e) => {
+                if (!baseRect) return;
+                const top = baseRect.top - (window.scrollY - startScrollY);
+                const left = baseRect.left;
+
+                const centerX = left + baseRect.width / 2;
+                const centerY = top + baseRect.height / 2;
+
+                const x = e.clientX - centerX;
+                const y = e.clientY - centerY;
+
+                btn.style.transform = `translate(${x * 0.3}px, ${y * 0.3}px)`;
+            });
+
+            btn.addEventListener('mouseleave', () => {
+                btn.style.transform = 'translate(0, 0)';
+                baseRect = null;
+            });
+        });
+
+        // 3D Tilt Effect (Fixed feedback loop shaking)
+        document.querySelectorAll('.tilt-card').forEach(card => {
+            let baseRect = null;
+            let startScrollY = 0;
+
+            card.addEventListener('mouseenter', () => {
+                baseRect = card.getBoundingClientRect();
+                startScrollY = window.scrollY;
+            });
+
+            card.addEventListener('mousemove', (e) => {
+                if (!baseRect) return;
+                const top = baseRect.top - (window.scrollY - startScrollY);
+                const left = baseRect.left;
+
+                const x = e.clientX - left;
+                const y = e.clientY - top;
+
+                const centerX = baseRect.width / 2;
+                const centerY = baseRect.height / 2;
+
+                const rotateX = (y - centerY) / 20;
+                const rotateY = (centerX - x) / 20;
+
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale3d(1, 1, 1)';
+                baseRect = null;
+            });
+        });
+
+        // Mobile Menu
+        const menuToggle = document.getElementById('menu-toggle');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const line1 = document.getElementById('line1');
+        const line2 = document.getElementById('line2');
+        let menuOpen = false;
+
+        menuToggle.addEventListener('click', () => {
+            menuOpen = !menuOpen;
+            if (menuOpen) {
+                mobileMenu.classList.add('open');
+                line1.style.transform = 'rotate(45deg) translate(2px, 2px)';
+                line2.style.transform = 'rotate(-45deg) translate(0, -0.5px)';
+            } else {
+                mobileMenu.classList.remove('open');
+                line1.style.transform = 'none';
+                line2.style.transform = 'none';
+            }
+        });
+
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => {
+                menuOpen = false;
+                mobileMenu.classList.remove('open');
+                line1.style.transform = 'none';
+                line2.style.transform = 'none';
+            });
+        });
+
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Form Handling
+        const form = document.getElementById('contact-form');
+        const formStatus = document.getElementById('form-status');
+        const submitBtn = document.getElementById('submit-btn');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            submitBtn.classList.add('loading');
+            submitBtn.innerHTML = '<span class="relative z-10">Sending...</span>';
+            formStatus.className = 'form-message';
+            formStatus.style.display = 'none';
+
+            const formData = new FormData(form);
+
+            try {
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: { 'Accept': 'application/json' }
+                });
+
+                if (response.ok) {
+                    formStatus.className = 'form-message success';
+                    formStatus.innerHTML = 'Ã¢Å“â€œ Thank you! Your message has been sent successfully.';
+                    form.reset();
+                } else {
+                    throw new Error('Server error');
+                }
+            } catch (error) {
+                formStatus.className = 'form-message error';
+                formStatus.innerHTML = 'Ã¢Å“â€” Something went wrong. Please email me directly at rohit.maityy07@gmail.com';
+            } finally {
+                setTimeout(() => {
+                    submitBtn.classList.remove('loading');
+                    submitBtn.innerHTML = `<span class="relative z-10 flex items-center gap-3">Send Message<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg></span>`;
+                }, 2000);
+            }
+        });
+
+        // Velocity Skew on Scroll (Removed to fix transform conflict glitch with parallax and hover)
+
+        // Navbar background
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 100) {
+                navbar.classList.add('bg-stone-900/80', 'backdrop-blur-md');
+            } else {
+                navbar.classList.remove('bg-stone-900/80', 'backdrop-blur-md');
+            }
+        });
+    </script>
+</body>
+
+</html>
+
